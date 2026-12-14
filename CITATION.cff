@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+title: "Extremal Covering Systems: Sharp Density Bounds, Exact Impossibility Certificates, and Record-Breaking Constructions"
+message: "If you use this manuscript, certificates, or verification suite, please cite it as below."
+type: software
+authors:
+  - family-names: "Kumar"
+    given-names: "Gaurang"
+    affiliation: "Indian Institute of Technology Madras"
+date-released: "2026-12-14"
+version: "1.0.0"
+license: MIT
+repository-code: "https://github.com/hapybeing/extremal-covering-systems-2026"
+keywords:
+  - covering systems
+  - number theory
+  - Shearer independence polynomial
+  - linear programming duality
+  - 5-smooth numbers
+  - exact verification

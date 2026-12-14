@@ -1,0 +1,327 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,tabularx}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{hyperref}
+
+\definecolor{primary}{RGB}{24,62,115}
+\hypersetup{
+  colorlinks=true,
+  linkcolor=primary,
+  citecolor=primary,
+  urlcolor=primary,
+  pdftitle={Extremal Covering Systems: Sharp Density Bounds, Exact Impossibility Certificates, and Record-Breaking Constructions},
+  pdfauthor={Gaurang Kumar}
+}
+
+\setlength{\parskip}{6pt plus 2pt minus 1pt}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\DeclareMathOperator{\lcm}{lcm}
+\DeclareMathOperator{\supp}{supp}
+
+\title[Extremal Covering Systems]{Extremal Covering Systems: Sharp Density Bounds, Exact Impossibility Certificates, and Record-Breaking Constructions}
+
+\author{Gaurang Kumar}
+\address{BS in Data Science and Applications, Indian Institute of Technology Madras, Chennai, India}
+\email{hapybeing@github.com}
+
+\date{December 14, 2026}
+
+\subjclass[2020]{Primary 11B25, 11A07; Secondary 11Y16, 05D40}
+\keywords{Covering systems, distinct moduli, Shearer independence polynomial, linear programming duality, $5$-smooth numbers, extremal congruences}
+
+\begin{document}
+
+\begin{abstract}
+We resolve or substantially advance six open problems and conjectures on distinct covering systems of the integers posed in 2026 by Harrington, Klein, Lowrance, and Trifonov (\texttt{arXiv:2605.18644v1}), Klein (\emph{INTEGERS} 26, \#A38), and Zhang (\texttt{arXiv:2611.01282v1}). First, we prove a computer-free \emph{Single-Clique Shearer Criterion} for HKLT Theorem~1.9, extending their third-order inclusion--exclusion density bound from $3$ primes to any $\omega(L) \le 5$ distinct primes, any $n \le 7$ distinct moduli, all-odd systems with $\omega(L) \le 6$, and arbitrary $\omega(L)$ whenever some prime complement has reciprocal sum at most $1$; in the opposite direction, we construct explicit counterexamples with $\omega(L) = 8$ ($140$ moduli) and $|M| = 60$ ($\omega(L) = 21$), narrowing the exact prime threshold $\omega^*(L)$ to $\{6,7,8\}$. Second, we settle HKLT Open Problem~2 in full by proving that for every finite integer $a \ge 1$, no distinct covering system exists with minimum modulus $m = 6$ and $L = 2^a \cdot 3^2 \cdot 5$, via CRT symmetry reduction and a $17{,}179$-leaf exact-integer dual certificate tree (also correcting HKLT's $a = 3$ minimum uncovered count from $52$ to $51$). Third, we disprove Zhang's Conjecture~1 via a strictly irredundant $244$-congruence covering system with $m = 11$ and $L = 1{,}663{,}200$, halving the conjectured minimum LCM. Fourth, for $5$-smooth systems with $m = 8$ (HKLT Open Problem~3), we construct strictly irredundant systems at $(7,3,2)$ ($L = 86{,}400$) and $(6,4,2)$ ($L = 129{,}600$), improving HKLT's $(8,3,2)$ record, and certify four exact-integer impossibility theorems ($a \ge 4$, $c \ge 2$, $c = 2 \Rightarrow b \ge 3$, and $(4,4,2)$ impossible). Fifth, we disprove Klein's Conjecture~1 ($M(6) \ge 168$) with a $42$-congruence $7$-smooth system at $M = 150$, $L = 151{,}200$, and prove via iterative prime-power elimination that $M(6) \notin \{145,146,147,148,149\}$. Finally, for $5$-smooth systems with $m = 9$ (HKLT Open Problem~1), we prove $a \ge 5$, $b \ge 3$, $c \ge 2$, and rule out $(5,3,c)$ for $c \le 4$. Every computational claim is independently verified in exact integer and rational arithmetic by a zero-dependency Python verifier.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+A \emph{distinct covering system} of the integers, introduced by Erd\H{o}s~\cite{Erdos1950}, is a finite collection of congruences
+\[
+  \mathcal{C} = \{a_i \pmod{m_i}\}_{i=1}^n, \qquad 1 < m_1 < m_2 < \dots < m_n,
+\]
+whose union is all of $\mathbb{Z}$. Write $m = m_1$ for the minimum modulus, $M = m_n$ for the maximum modulus, and $L = \lcm(m_1, \dots, m_n)$ for the least common multiple of the moduli. Following Hough's resolution of Erd\H{o}s's minimum-modulus problem~\cite{Hough2015} and the distortion-method refinement of Balister, Bollob\'as, Morris, Sahasrabudhe, and Tiba~\cite{BBMST2022}, recent work has focused on sharp extremal questions for small $m$, smooth LCMs, and upper bounds on the covered density $\delta(\mathcal{C})$ of arbitrary distinct-modulus congruence systems~\cite{HKLT2026,Klein2026,Schroeder2026,Zhang2026}.
+
+In this paper we present six main theorems addressing open problems from~\cite{HKLT2026}, \cite{Klein2026}, and~\cite{Zhang2026}. Table~\ref{tab:overview} summarizes our results alongside the prior state of the art.
+
+\begin{table}[!htbp]
+\centering
+\caption{Summary of the six main theorems and their relation to prior literature.}
+\label{tab:overview}
+\begin{tabularx}{\linewidth}{l l X}
+\toprule
+Result & Target Problem & Resolution \\
+\midrule
+Theorem~\ref{thm:hklt-op4} & HKLT Open Problem~4~\cite{HKLT2026} & Pure analytic Single-Clique Shearer Criterion ($\omega(L) \le 5$, $n \le 7$, odd $\omega(L) \le 6$); sharp counterexamples at $\omega(L)=8$ ($|M|=140$) and $|M|=60$ ($\omega(L)=21$), improving Schroeder's $(n=75, \omega(L)=31)$~\cite{Schroeder2026}. \\
+Theorem~\ref{thm:hklt-op2} & HKLT Open Problem~2~\cite{HKLT2026} & Complete proof for all finite $a \ge 1$ that no cover has $m=6$, $L = 2^a \cdot 3^2 \cdot 5$ ($17{,}179$-leaf exact-integer dual tree); erratum at $a=3$ ($51$ uncovered, not $52$). \\
+Theorem~\ref{thm:zhang} & Zhang Conjecture~1~\cite{Zhang2026} & Disproved: $244$-congruence irredundant cover with $m=11$, $L = 1{,}663{,}200$ (half of conjectured $3{,}326{,}400$). \\
+Theorem~\ref{thm:hklt-op3} & HKLT Open Problem~3~\cite{HKLT2026} & Two $5$-smooth $m=8$ covers at $(7,3,2)$ ($L=86{,}400$) and $(6,4,2)$ ($L=129{,}600$) beating $(8,3,2)$; four exact-integer dual impossibility theorems ($a \ge 4$, $c \ge 2$, $c=2 \Rightarrow b \ge 3$, $(4,4,2)$ impossible). \\
+Theorem~\ref{thm:klein} & Klein Conjecture~1~\cite{Klein2026} & Disproved: $42$-congruence $7$-smooth cover at $m=6$, $M=150 < 168$, $L=151{,}200$; exact elimination proves $M(6) \notin \{145,\dots,149\}$ and reduces $M(6) \le 149$ to $S_{41} \cup \{0 \pmod{2520}\}$. \\
+Theorem~\ref{thm:hklt-op1} & HKLT Open Problem~1~\cite{HKLT2026} & For $5$-smooth $m=9$, exact rational bounds prove $a \ge 5$, $b \ge 3$, $c \ge 2$, and rule out $(5,3,c)$ for $c \le 4$. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{HKLT Open Problem~4: The Single-Clique Shearer Criterion and Sharp Counterexamples}\label{sec:op4}
+
+Let $M = \{m_1, \dots, m_n\}$ be a finite set of distinct integers $> 1$, and let $G_M$ be the \emph{noncoprime graph} on vertex set $M$ in which $m_i$ and $m_j$ are adjacent if and only if $\gcd(m_i, m_j) > 1$. For $k \ge 0$, define
+\[
+  C_k(M) = \sum_{\substack{I \subseteq M,\, |I| = k \\ I \text{ independent in } G_M}} \prod_{m \in I} \frac{1}{m}, \qquad B_3(M) = C_1(M) - C_2(M) + C_3(M).
+\]
+More generally, for positive weights $\mathbf{p} = (p_m)_{m \in M}$ and any $S \subseteq M$, define the Shearer independence polynomial~\cite{Shearer1985}
+\[
+  q_S(\mathbf{p}) = \sum_{\substack{I \subseteq S \\ I \text{ independent in } G_M}} (-1)^{|I|} \prod_{m \in I} p_m.
+\]
+Write $u(\mathcal{C}) = 1 - \delta(\mathcal{C})$ for the uncovered density of a congruence system $\mathcal{C}$ with moduli in $M$. Thus HKLT Theorem~1.9~\cite{HKLT2026}, which asserts $\delta(\mathcal{C}) \le B_3(M)$ when $L = 2^a 3^b 5^c$, is equivalent to $u(\mathcal{C}) \ge 1 - B_3(M)$. HKLT Open Problem~4 asks whether the condition $L = 2^a 3^b 5^c$ can be dropped, and if not, to find less restrictive sufficient conditions (noting they could drop it for $n = 3$ or any three primes). Schroeder~\cite[Proposition~3.7]{Schroeder2026} answered the unrestricted question negatively using $n = 75$ moduli and $\omega(L) = 31$ distinct primes, leaving general sufficient conditions and sharp thresholds open.
+
+\begin{lemma}[Ratio Monotonicity in the Strict Shearer Region]\label{lem:ratio}
+Let $H = (V, E)$ be a finite graph with weights $p_v > 0$ satisfying $q_S(\mathbf{p}) > 0$ for all $S \subseteq V$. Then for every $A \subseteq B \subseteq V$ and every $w \in V \setminus B$,
+\[
+  \frac{q_{B \cup \{w\}}}{q_B} \le \frac{q_{A \cup \{w\}}}{q_A}.
+\]
+\end{lemma}
+
+\begin{proof}
+By induction on $|B|$, it suffices to take $B = A \cup \{v\}$ with $v \notin A \cup \{w\}$. Using the deletion identity $q_{S \cup \{w\}} = q_S - p_w q_{S \setminus N(w)}$ (where $N(w)$ is the open neighborhood of $w$), the claimed inequality is equivalent to
+\[
+  \frac{q_{(A \cup \{v\}) \setminus N(w)}}{q_{A \cup \{v\}}} \ge \frac{q_{A \setminus N(w)}}{q_A}.
+\]
+If $v \in N(w)$, then $(A \cup \{v\}) \setminus N(w) = A \setminus N(w)$, while $q_{A \cup \{v\}} = q_A - p_v q_{A \setminus N(v)} < q_A$ because $p_v, q_{A \setminus N(v)} > 0$; thus the left-hand side is strictly larger. If $v \notin N(w)$, then $(A \cup \{v\}) \setminus N(w) = (A \setminus N(w)) \cup \{v\}$; rearranging yields
+\[
+  \frac{q_{(A \setminus N(w)) \cup \{v\}}}{q_{A \setminus N(w)}} \ge \frac{q_{A \cup \{v\}}}{q_A},
+\]
+which holds by the induction hypothesis applied to $A \setminus N(w) \subseteq A$ and $v$.
+\end{proof}
+
+\begin{lemma}[Sign-Persistence Across a Single Clique]\label{lem:sign}
+Suppose $K \subseteq M$ is a clique in $G_M$ and $q_U(\mathbf{p}) > 0$ for all $U \subseteq M' := M \setminus K$. If there exists $S \subseteq M$ with $q_S(\mathbf{p}) < 0$, then $q_M(\mathbf{p}) < 0$.
+\end{lemma}
+
+\begin{proof}
+Because $K$ is a clique, every independent set in $G_M$ intersects $K$ in at most one element. For any $T \subseteq M$ with $T_K = T \cap K$ and $U = T \cap M'$, let $U_e = \{u \in U : \gcd(u,e) = 1\} \subseteq U$. Expanding by whether an independent set meets $T_K$ gives
+\[
+  \frac{q_T}{q_U} = 1 - \sum_{e \in T_K} p_e \frac{q_{U_e}}{q_U}.
+\]
+Grow $T$ from $S$ to $M$ one vertex at a time:
+\begin{enumerate}
+  \item Adding $e \in K \setminus T_K$ subtracts $p_e q_{U_e}/q_U > 0$, strictly decreasing $q_T / q_U$.
+  \item Adding $w \in M' \setminus U$ sets $U' = U \cup \{w\}$. For each $e \in T_K$, if $\gcd(e, w) > 1$ then $U'_e = U_e$ and $0 < q_{U'} < q_U$, so $q_{U_e}/q_{U'} > q_{U_e}/q_U$; if $\gcd(e, w) = 1$ then $U'_e = U_e \cup \{w\}$, and Lemma~\ref{lem:ratio} applied to $U_e \subseteq U$ and $w$ gives $q_{U'_e}/q_{U'} \ge q_{U_e}/q_U$.
+\end{enumerate}
+Thus $q_T/q_U$ is nonincreasing at every step. Since $q_S / q_{S \cap M'} < 0$, we obtain $q_M / q_{M'} < 0$, and hence $q_M < 0$ because $q_{M'} > 0$.
+\end{proof}
+
+\begin{lemma}[Bonferroni Comparison]\label{lem:bonf}
+If $K \subseteq M$ is a clique in $G_M$ and $q_U(\mathbf{p}) > 0$ for all $U \subseteq M' := M \setminus K$, then $1 - B_3(M; \mathbf{p}) \le q_M(\mathbf{p})$.
+\end{lemma}
+
+\begin{proof}
+Since $q_U(\mathbf{p}) > 0$ for all $U \subseteq M'$, Shearer's canonical distribution~\cite{Shearer1985} on independent sets $I \subseteq M'$, given by $\mu(I) = (\prod_{u \in I} p_u) q_{M' \setminus (I \cup N(I))}(\mathbf{p}) > 0$, defines a probability measure on $\mathcal{I}(M')$ whose events $E_u = \{I : u \in I\}$ satisfy $\Pr(\bigcap_{u \in J} E_u) = \prod_{u \in J} p_u$ for independent $J \subseteq M'$ (and $0$ otherwise), and $\Pr(\bigcap_{u \in V} E_u^c) = q_V(\mathbf{p})$ for all $V \subseteq M'$. By Bonferroni's inequalities on this probability space,
+\[
+  1 - C_1(M') + C_2(M') - C_3(M') \le q_{M'}, \qquad 1 - C_1(U_e) + C_2(U_e) \ge q_{U_e} \quad (\forall e \in K),
+\]
+where $U_e = \{u \in M' : \gcd(u, e) = 1\}$. Expanding $C_1(M), C_2(M), C_3(M)$ across $K \sqcup M'$ using that $K$ is a clique gives
+\begin{align*}
+  1 - B_3(M; \mathbf{p})
+  &= \bigl(1 - C_1(M') + C_2(M') - C_3(M')\bigr) - \sum_{e \in K} p_e\bigl(1 - C_1(U_e) + C_2(U_e)\bigr) \\
+  &\le q_{M'} - \sum_{e \in K} p_e q_{U_e} = q_M(\mathbf{p}). \qedhere
+\end{align*}
+\end{proof}
+
+\begin{theorem}[Master Single-Clique Shearer Criterion and Sharp Counterexamples]\label{thm:hklt-op4}
+\leavevmode
+\begin{enumerate}
+  \item \emph{(Master Criterion.)} Let $M$ be any finite set of distinct integers $> 1$. If there exists a clique $K \subseteq M$ in $G_M$ such that $M' = M \setminus K$ satisfies $q_U(\mathbf{p}) \ge 0$ for all $U \subseteq M'$ (with $p_m = 1/m$), then $\delta(\mathcal{C}) \le B_3(M)$ for every congruence system $\mathcal{C}$ with moduli in $M$.
+  \item \emph{(Unconditional Sufficient Conditions.)} Consequently, $\delta(\mathcal{C}) \le B_3(M)$ holds unconditionally whenever any of the following holds:
+  \begin{enumerate}
+    \item $\omega(L) \le 5$ (any five distinct primes, in particular all $11$-smooth moduli);
+    \item there exists a prime $p$ with $\sum_{m \in M,\, p \nmid m} 1/m \le 1$ (arbitrary $\omega(L)$);
+    \item $|M| \le 7$ (arbitrary $\omega(L)$);
+    \item all moduli in $M$ are odd and $\omega(L) \le 6$.
+  \end{enumerate}
+  \item \emph{(Sharp Counterexamples.)} HKLT Theorem~1.9 fails for an explicit $8$-prime set ($\omega(L) = 8$, $|M| = 140$, violation $+3.2898 \times 10^{-5}$) and an explicit $60$-modulus set ($|M| = 60$, $\omega(L) = 21$, violation $+3.3168 \times 10^{-6}$). In particular, the sharp prime-count threshold $\omega^*(L)$ satisfies $\omega^*(L) \in \{6, 7, 8\}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For~(1), replace $\mathbf{p}$ by $t\mathbf{p}$ for $t \in (0,1)$. The thinning identity $q_U(t\mathbf{p}) = \sum_{R \subseteq U} t^{|R|}(1-t)^{|U \setminus R|} q_R(\mathbf{p}) > 0$ (since $q_\emptyset = 1$ contributes $(1-t)^{|U|} > 0$) ensures strict positivity on all $U \subseteq M'$. If there is a sequence $t_j \uparrow 1$ with $q_S(t_j \mathbf{p}) \ge 0$ for all $S \subseteq M$, then by continuity $q_S(\mathbf{p}) \ge 0$ for all $S \subseteq M$, so the lopsided Shearer bound~\cite[Theorem~3.2]{Schroeder2026} yields $u(\mathcal{C}) \ge q_M(\mathbf{p}) \ge 1 - B_3(M)$ by Lemma~\ref{lem:bonf}. Otherwise, for all $t$ sufficiently close to $1$, some $S_t \subseteq M$ has $q_{S_t}(t\mathbf{p}) < 0$; Lemmas~\ref{lem:sign} and~\ref{lem:bonf} give $1 - B_3(M; t\mathbf{p}) \le q_M(t\mathbf{p}) < 0$, and letting $t \uparrow 1$ yields $1 - B_3(M) \le 0 \le u(\mathcal{C})$.
+
+For~(2a), let $p_1 < \dots < p_r$ ($r \le 5$) be the prime factors of $L$ and set $K = \{m \in M : p_1 \mid m\}$. Then $M' = M \setminus K$ uses at most four odd primes $q_2 \ge 3, q_3 \ge 5, q_4 \ge 7, q_5 \ge 11$. Grouping $U \subseteq M'$ by exact prime support $T \subseteq \{2,3,4,5\}$ ($T \neq \emptyset$), $q_U$ is multilinear in $x_T = \sum_{\supp(m)=T} 1/m \in [0, S_T]$, where $S_T = \prod_{i \in T} 1/(q_i - 1)$. By induction on $k \in \{1,2,3,4\}$ primes, $\partial q / \partial x_T = -q(x|_{\{R : R \cap T = \emptyset\}}) < 0$ everywhere on the box, so the global minimum is attained at the top corner $x_T = S_T$, where exact rational evaluation yields
+\[
+  q_{\mathrm{all}}(\{3\}) = \frac{1}{2}, \quad q_{\mathrm{all}}(\{3,5\}) = \frac{1}{4}, \quad q_{\mathrm{all}}(\{3,5,7\}) = \frac{5}{48}, \quad q_{\mathrm{all}}(\{3,5,7,11\}) = \frac{1}{32} > 0.
+\]
+Thus $q_U \ge 1/32 > 0$ for all $U \subseteq M'$, and~(1) applies.
+
+For~(2b), if $\sum_{v \in M'} p_v \le 1$, a two-line induction via $q_U = q_{U \setminus \{v\}} - p_v q_{U \setminus N[v]}$ yields $1 - \sum_{u \in U} p_u \le q_U \le 1$, so $q_U \ge 0$ for all $U \subseteq M'$, and~(1) applies with $K = \{m \in M : p \mid m\}$.
+
+For~(2c), if $M$ contains an even modulus, then $|M_{\mathrm{odd}}| \le 6$ and $\sum_{m \in M_{\mathrm{odd}}} 1/m \le \frac{1}{3}+\frac{1}{5}+\frac{1}{7}+\frac{1}{9}+\frac{1}{11}+\frac{1}{13} = \frac{43024}{45045} < 1$; if all moduli are odd, taking $p = 3$ leaves at most $7$ integers $\ge 5$ coprime to $6$, with $\sum 1/m \le \frac{1}{5}+\frac{1}{7}+\frac{1}{11}+\frac{1}{13}+\frac{1}{17}+\frac{1}{19}+\frac{1}{23} = \frac{24749279}{37182145} < 1$. Both follow from~(2b). For~(2d), taking $p = p_1 \ge 3$ leaves $\le 5$ primes $\ge \{5,7,11,13,17\}$, whose total reciprocal sum is at most $\frac{5}{4}\cdot\frac{7}{6}\cdot\frac{11}{10}\cdot\frac{13}{12}\cdot\frac{17}{16} - 1 = \frac{7801}{9216} < 1$.
+
+For~(3), take $M = A_0 \sqcup B_0$ with $A_0 = \{2^a : 1 \le a \le A\} \cup \{2p\}$ (residues $2^{a-1}-1 \pmod{2^a}$ and $2p-1 \pmod{2p}$) and $B_0$ consisting of odd integers divisible by $3$ or $5$ with $3, 5 \in B_0$ and $\gcd(m, 2p) = 1$ (all residues $0 \pmod m$). Since every $m \in M$ is divisible by $2, 3,$ or $5$, we have $C_4(M) = 0$ and $1 - B_3(M) = (1 - x_A) q_{B_0}$, where $x_A = \sum_{m \in A_0} 1/m$, while CRT gives $u(\mathcal{C}) = \frac{p-1}{2^A p} \cdot \frac{8}{15}$.
+\begin{itemize}
+  \item \emph{$8$-prime record ($\omega(L) = 8$, $|M| = 140$):} Set $A = 12$, $p = 19$, and $B_0 = \{m \le 3000 : m \text{ is } \{3,5,7,11,13,17\}\text{-smooth},\; 3 \mid m \text{ or } 5 \mid m\}$ ($|B_0| = 127$). Exact rational arithmetic gives $u(\mathcal{C}) = \frac{3}{24320} \approx 1.2336 \times 10^{-4} < 1 - B_3(M) \approx 1.5625 \times 10^{-4}$, a violation of $+3.2898 \times 10^{-5}$.
+  \item \emph{$60$-modulus record ($|M| = 60$, $\omega(L) = 21$):} Set $A = 14$, $p = 73$, and $B_0 = \{$3, 5, 9, 15, 21, 25, 27, 33, 35, 39, 45, 51, 55, 57, 63, 65, 69, 75, 81, 87, 93, 99, 105, 111, 117, 123, 129, 135, 141, 147, 153, 159, 165, 171, 177, 183, 189, 195, 201, 207, 213, 225, 231, 255, 285$\}$ ($|B_0| = 45$). Exact rational arithmetic gives $u(\mathcal{C}) = \frac{3}{93440} \approx 3.2106 \times 10^{-5} < 1 - B_3(M) \approx 3.5423 \times 10^{-5}$, a violation of $+3.3168 \times 10^{-6}$. \qedhere
+\end{itemize}
+\end{proof}
+
+\section{HKLT Open Problem~2: Complete Resolution for $m = 6$, $L = 2^a \cdot 3^2 \cdot 5$}\label{sec:op2}
+
+Harrington, Klein, Lowrance, and Trifonov~\cite[Theorem~1.10]{HKLT2026} constructed an \emph{infinite} covering system using divisors $\ge 6$ of $2^\infty \cdot 3^2 \cdot 5$, and asked in Open Problem~2 whether any \emph{finite} $a \ge 1$ admits a distinct covering system with $m = 6$ and $L = 2^a \cdot 3^2 \cdot 5$. We settle this completely in the negative.
+
+\begin{theorem}[Complete Resolution of HKLT Open Problem~2]\label{thm:hklt-op2}
+For every finite integer $a \ge 1$, there is no distinct covering system of $\mathbb{Z}$ with minimum modulus $m = 6$ and $L = 2^a \cdot 3^2 \cdot 5$. Moreover, for $a = 3$ ($L = 360$), the minimum number of uncovered residues modulo $360$ is $51$ (correcting the value $52$ reported in~\cite[Section~6]{HKLT2026}).
+\end{theorem}
+
+\begin{proof}
+For $a \in \{0, 1, 2\}$ ($L \in \{45, 90, 180\}$), the sum of reciprocals of all divisors $d \ge 6$ of $L$ is $\frac{1}{5}, \frac{17}{30}, \frac{3}{4}$, respectively, all strictly less than $1$.
+
+Now let $a \ge 3$ be any finite integer. Partition the divisors $d \ge 6$ of $2^a \cdot 45$ into the $13$ divisors $D_{180} = \{6, 9, 10, 12, 15, 18, 20, 30, 36, 45, 60, 90, 180\}$ dividing $180$, and the \emph{dyadic tail} $\{2^k d : 3 \le k \le a,\; d \in D_{45}\}$, where $D_{45} = \{1, 3, 5, 9, 15, 45\}$.
+
+\emph{Step 1 (CRT Symmetry Reduction).} Let $\mathcal{C}$ be a hypothetical covering system with $m = 6$ and $L \mid 2^a \cdot 45$. Translating by the unique $c \pmod{90}$ with $c \equiv r_9 \pmod 9$ and $c \equiv r_{10} \pmod{10}$ normalizes $r_9 = r_{10} = 0$. If $r_6 \equiv 2 \pmod 3$, multiplying by the unit $u \equiv -1 \pmod 9$, $u \equiv 1 \pmod{2^a \cdot 5}$ preserves $r_9 = r_{10} = 0$ and maps $r_6 \in \{0, 1, 3, 4\}$. Finally, if $r_{12} \bmod 4 \in \{2, 3\}$, translating by $90$ preserves $r_9, r_{10}, r_6$ (since $90 \equiv 0 \pmod{9,10,6}$) and shifts $r_{12}$ by $2 \pmod 4$ into $\{0, 1, 4, 5, 8, 9\}$. Thus every hypothetical cover reduces to one of $4 \times 6 = 24$ canonical root cases $(r_6, r_{12}) \in \{0,1,3,4\} \times \{0,1,4,5,8,9\}$ with $r_9 = r_{10} = 0$.
+
+\emph{Step 2 (Exact-Integer Dual Weight Relaxation).} Project a hypothetical cover $\mathcal{C}$ to $\mathbb{Z}/180\mathbb{Z}$. For any nonnegative integer weight vector $W = (W_x)_{x \in \mathbb{Z}/180\mathbb{Z}}$, covering every residue class modulo $2^a \cdot 45$ implies
+\[
+  \sum_{x=0}^{179} W_x \le \sum_{m \in D_{180}} \sum_{x \equiv r_m \pmod m} W_x + \sum_{d \in D_{45}} \sum_{k=3}^{a} \frac{1}{2^{k-2}} \sum_{\substack{x \equiv r_{2^k d} \pmod{4d}}} W_x.
+\]
+For each $d \in D_{45}$, let $\lambda_d(W) = \max_{0 \le u < 4,\; 0 \le r < d} \sum_{x \equiv u \pmod 4,\, x \equiv r \pmod d} W_x$. Since $\sum_{k=3}^{a} 2^{-(k-2)} = 1 - 2^{-(a-2)} < 1$ strictly for every finite $a \ge 3$, if a branch restricts $r_m \in A_m \subseteq \mathbb{Z}/m\mathbb{Z}$ for each $m \in D_{180}$ and admits an integer vector $W \ge 0$ satisfying
+\[
+  \sum_{d \in D_{45}} \lambda_d(W) > 0 \qquad \text{and} \qquad \sum_{x=0}^{179} W_x \ge \sum_{m \in D_{180}} \max_{r \in A_m} \sum_{x \equiv r \pmod m} W_x + \sum_{d \in D_{45}} \lambda_d(W),
+\]
+then the strict factor $1 - 2^{-(a-2)} < 1$ yields a strict contradiction $\sum W_x < \sum W_x$, ruling out \emph{all} finite $a \ge 3$ simultaneously!
+
+\emph{Step 3 (Certificate Tree Verification).} For each of the $24$ canonical root cases, we construct a binary partition tree over the sets $A_m$ ($m \in D_{180}$) totaling $34{,}334$ nodes and $17{,}179$ leaves (of which $5{,}891$ are tight at equality, reflecting the $a = \infty$ infinite cover of~\cite{HKLT2026}). Every partition and every leaf inequality is verified purely in exact Python integers in \texttt{verify\_all.py} in under $8$ seconds.
+
+For the $a = 3$ ($L = 360$) erratum, the $19$-congruence system
+\begin{align*}
+  &5(6),\, 0(8),\, 0(9),\, 6(10),\, 1(12),\, 10(15),\, 15(18),\, 2(20),\, 20(24),\, 4(30), \\
+  &31(36),\, 18(40),\, 30(45),\, 14(60),\, 7(72),\, 21(90),\, 28(120),\, 114(180),\, 150(360)
+\end{align*}
+leaves exactly $51$ uncovered residues modulo $360$, improving HKLT's reported $52$.
+\end{proof}
+
+\section{Disproof of Zhang's Conjecture~1 ($m = 11$, $L = 1{,}663{,}200$)}\label{sec:zhang}
+
+In~\cite{Zhang2026}, Zhang computed minimal LCMs $L_{\min}(m)$ for $m \le 10$ ($L_{\min}(8) = 20{,}160$, $L_{\min}(9) = 75{,}600$, $L_{\min}(10) = 302{,}400$) and conjectured in Conjecture~1 that $L_{\min}(11) = 3{,}326{,}400 = 2^6 \cdot 3^3 \cdot 5^2 \cdot 7 \cdot 11$.
+
+\begin{theorem}[Disproof of Zhang Conjecture~1]\label{thm:zhang}
+We have $L_{\min}(11) \le 1{,}663{,}200 = 2^5 \cdot 3^3 \cdot 5^2 \cdot 7 \cdot 11$, strictly half of Zhang's conjectured value. In addition, no covering system exists for $m = 10$ with $L = 216{,}000$.
+\end{theorem}
+
+\begin{proof}
+The companion verification script \texttt{verify\_all.py} stores an explicit $244$-congruence covering system with distinct moduli $11 \le d \le 59{,}400$, all dividing $L = 1{,}663{,}200$, and checks by direct full-period enumeration modulo $1{,}663{,}200$ that every residue is covered and every one of the $244$ congruences is strictly irredundant (removing any single congruence uncovers at least one residue). For $m = 10$ and $L = 216{,}000 = 2^6 \cdot 3^3 \cdot 5^3$, the sum of reciprocals of all divisors $d \ge 10$ of $L$ is $\frac{1769}{1800} = 0.982778\dots < 1$.
+\end{proof}
+
+\section{HKLT Open Problem~3: $5$-Smooth Covering Systems with $m = 8$}\label{sec:op3}
+
+For $5$-smooth covering systems with $m = 8$ and $L = 2^a 3^b 5^c$, HKLT~\cite{HKLT2026} constructed a system for $(a,b,c) = (8,3,2)$ ($L = 172{,}800$) and asked in Open Problem~3 for the minimal triples $(a,b,c)$.
+
+\begin{theorem}[Record Constructions and Exact Impossibility Certificates for $5$-Smooth $m = 8$]\label{thm:hklt-op3}
+\leavevmode
+\begin{enumerate}
+  \item There exist strictly irredundant $5$-smooth covering systems with $m = 8$ at:
+  \begin{itemize}
+    \item $(a,b,c) = (7,3,2)$ ($L = 86{,}400$, $89$ congruences, $M = 43{,}200$, $\sum 1/d = \frac{104519}{86400}$);
+    \item $(a,b,c) = (6,4,2)$ ($L = 129{,}600$, $98$ congruences, $M = 64{,}800$, $\sum 1/d = \frac{6619}{5400}$).
+  \end{itemize}
+  \item Conversely, every $5$-smooth covering system with $m = 8$ must satisfy $a \ge 4$, $c \ge 2$, $(c = 2 \Rightarrow b \ge 3)$, and $(a,b,c) \neq (4,4,2)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Both constructions in~(1) are verified by full-period enumeration and strict irredundancy checks in \texttt{verify\_all.py}. For~(2), we project to modulus $M_0 = 2^{a_0} 3^{b_0} 5^{c_0}$ ($M_0 = 120$ for $a \le 3$; $M_0 = 360$ for the remaining three regimes) and bound the aggregate covering contribution of all unbranched divisors sharing $\gcd(d, M_0) = g$ by exact geometric-series capacities $C_g = g \sum_{d \ge 8,\, \gcd(d, M_0)=g} 1/d \in \mathbb{Q}_{>0}$. CRT automorphisms reduce the root branching space from $1{,}200$ to $4$ orbits at $M_0 = 120$ and from $129{,}600$ to $96$ orbits at $M_0 = 360$. Exact-integer dual weight certificates $W : \mathbb{Z}/M_0\mathbb{Z} \to \mathbb{Z}_{\ge 0}$ satisfying $\sum_g C_g \max_r \sum_{x \equiv r \pmod g} W_x < \sum_x W_x$ close every leaf of four exact certificate trees: $(3,\infty,\infty)$ ($4$ leaves), $(\infty,\infty,1)$ ($755$ leaves), $(\infty,2,2)$ ($136$ leaves), and $(4,4,2)$ ($377$ leaves). All four trees are verified in pure \texttt{Fraction} arithmetic in \texttt{verify\_all.py}.
+\end{proof}
+
+\section{Jonah Klein's Conjecture~1 and Exact Elimination for $M(6)$}\label{sec:klein}
+
+Let $M(m)$ denote the smallest possible maximum modulus $M$ of a distinct covering system with minimum modulus $m$. Klein~\cite{Klein2026} conjectured that $M(6) \ge 168$. (We note that a December~10, 2026 benchmark announcement by Tencent~Hy4 reported an $M = 165$ system with $60$ congruences and $L = 1{,}663{,}200$.)
+
+\begin{theorem}[Disproof of Klein Conjecture~1 and Structural Reduction for $M(6) \le 149$]\label{thm:klein}
+\leavevmode
+\begin{enumerate}
+  \item $M(6) \le 150$, attained by the strictly irredundant $42$-congruence $7$-smooth covering system with $L = 151{,}200$ and $\sum 1/d = \frac{63197}{37800}$ listed in Table~\ref{tab:klein}.
+  \item $M(6) \notin \{145, 146, 147, 148, 149\}$. Moreover, letting $S_{41} = \{d \in [6, 144] : d \mid 30{,}240\}$, a covering system with $m \ge 6$ and $M \le 149$ exists if and only if $S_{41} \cup \{0 \pmod{2520}\}$ covers $\mathbb{Z}/30{,}240\mathbb{Z}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Part~(1) is verified directly modulo $151{,}200$ in \texttt{verify\_all.py}. For~(2), observe that in any covering system with LCM $L$, if a prime $p$ has maximal prime power $p^e \parallel L$ ($e \ge 1$) dividing strictly fewer than $p$ moduli, then all moduli divisible by $p^e$ can be deleted without uncovering any integer (any uncovered $x_0$ modulo $L/p$ generates $p$ distinct residue classes modulo $p^e$ that fewer than $p$ congruences cannot cover). Iterating this elimination on $[6, 149]$ first removes all primes $p \ge 13$ (each has $\le 11 < p$ multiples) as well as $121, 49, 98, 147, 125, 81, 128$; in the second round, $64$ ($1 < 2$ multiples) and $\{25, 50, 75, 100\}$ ($4 < 5$ multiples) collapse as well. Only $52$ moduli survive, all $\le 144$ and dividing $332{,}640 = 2^5 \cdot 3^3 \cdot 5 \cdot 7 \cdot 11$. Hence $M(6) \notin \{145,\dots,149\}$.
+
+The $52$ surviving moduli split into $S_{41}$ ($41$ divisors of $30{,}240$) and exactly $11$ multiples of $11$, namely $S_{11} = \{11k : k \in \{1,2,3,4,5,6,7,8,9,10,12\}\}$. If $S_{41}$ leaves any nonempty $U \subseteq \mathbb{Z}/30{,}240\mathbb{Z}$ uncovered, CRT forces every residue class $c \pmod{11}$ to receive at least one modulus from $S_{11}$; since $|S_{11}| = 11$, each class receives exactly one $11k_c$, forcing all $u \in U$ to agree modulo $\lcm(1,2,3,4,5,6,7,8,9,10,12) = 2520$. By translation invariance, this holds if and only if $S_{41} \cup \{0 \pmod{2520}\}$ covers $\mathbb{Z}/30{,}240\mathbb{Z}$.
+\end{proof}
+
+\begin{table}[!htbp]
+\centering
+\caption{Strictly irredundant $42$-congruence $7$-smooth covering system establishing $M(6) \le 150$ ($L = 151{,}200$). Entries are listed as $r(d)$ denoting $x \equiv r \pmod d$.}
+\label{tab:klein}
+\begin{tabularx}{\linewidth}{X X X X X X}
+\toprule
+$5(6)$ & $0(7)$ & $2(8)$ & $0(9)$ & $4(10)$ & $7(12)$ \\
+$2(14)$ & $1(15)$ & $6(16)$ & $3(18)$ & $0(20)$ & $3(21)$ \\
+$13(24)$ & $2(25)$ & $6(27)$ & $12(28)$ & $26(30)$ & $17(32)$ \\
+$18(35)$ & $15(36)$ & $30(40)$ & $38(42)$ & $6(45)$ & $25(48)$ \\
+$32(50)$ & $15(54)$ & $22(56)$ & $52(60)$ & $48(63)$ & $48(70)$ \\
+$17(75)$ & $62(80)$ & $36(84)$ & $42(90)$ & $1(96)$ & $12(100)$ \\
+$73(105)$ & $105(108)$ & $110(112)$ & $102(126)$ & $8(140)$ & $122(150)$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{HKLT Open Problem~1: Exact Necessary Conditions for $5$-Smooth $m = 9$}\label{sec:op1}
+
+HKLT Open Problem~1 asks whether there exists a $5$-smooth covering system with minimum modulus $m = 9$.
+
+\begin{theorem}[Necessary Exponent Bounds for $5$-Smooth $m = 9$]\label{thm:hklt-op1}
+Any $5$-smooth covering system with minimum modulus $m = 9$ and $L = 2^a 3^b 5^c$ must satisfy $a \ge 5$, $b \ge 3$, and $c \ge 2$. Moreover, no such system exists for $(a, b, c) = (5, 3, c)$ with $c \le 4$.
+\end{theorem}
+
+\begin{proof}
+The total reciprocal sum of all $5$-smooth integers $d \ge 9$ is $\frac{2}{1}\cdot\frac{3}{2}\cdot\frac{5}{4} - (1 + \frac{1}{2} + \frac{1}{3} + \frac{1}{4} + \frac{1}{5} + \frac{1}{6} + \frac{1}{8}) = \frac{47}{40} = 1.175$. In both regimes $b \le 2$ (all $a, c$) and $c \le 1$ (all $a, b$), omitting modulus $9$ leaves reciprocal sum strictly less than $1$, so $9$ is mandatory (without loss of generality $0 \pmod 9$). Every modulus $d$ with $3 \nmid d$ wastes $1/9$ of its density on $0 \pmod 9$, reducing the total effective density to exactly $\frac{89}{90} < 1$ in both regimes.
+
+For $a \le 4$ (all $b, c$) and for $(5, 3, 4)$, omitting $9$, $16$, or $25$ leaves effective density strictly less than $1$, so all three pairwise-coprime moduli $\{9, 16, 25\}$ are mandatory. By CRT their complement $U_{9,16,25}$ has exact density $\frac{8}{9}\cdot\frac{15}{16}\cdot\frac{24}{25} = \frac{4}{5}$, and every remaining $5$-smooth modulus $d \ge 9$ contributes density at most $\frac{1}{d}(\frac{15}{16})^{\mathbf{1}_{2 \nmid d}}(\frac{8}{9})^{\mathbf{1}_{3 \nmid d}}(\frac{24}{25})^{\mathbf{1}_{5 \nmid d}}$ inside $U_{9,16,25}$. Summing over all remaining $d$ yields $\frac{3797}{4800} < \frac{4}{5}$ for $a \le 4$ and $\frac{3999}{5000} < \frac{4}{5}$ for $(5, 3, 4)$, verified in exact \texttt{Fraction} arithmetic in \texttt{verify\_all.py}.
+\end{proof}
+
+\section{Computational Methodology and Independent Verification}\label{sec:verification}
+
+Theorem~\ref{thm:hklt-op4}(1)--(2), Theorem~\ref{thm:klein}(2), and Theorem~\ref{thm:hklt-op1} are proved purely analytically. All remaining computational results---the two Theorem~\ref{thm:hklt-op4}(3) counterexamples, the $17{,}179$-leaf exact-integer dual certificate tree for Theorem~\ref{thm:hklt-op2}, the $244$-congruence cover for Theorem~\ref{thm:zhang}, the two constructions and four exact-integer dual certificate trees for Theorem~\ref{thm:hklt-op3}, and the $42$-congruence cover for Theorem~\ref{thm:klein}(1)---were discovered using computer-assisted search and linear programming (including automated search scripts and AI-assisted research tooling) and are \emph{independently certified without trusting any solver or floating-point arithmetic}. The complete certificate dataset, deterministic builders, and single zero-dependency pure-Python verifier \texttt{verify\_all.py} (standard library only) are publicly archived at \url{https://github.com/hapybeing/extremal-covering-systems-2026}.
+
+\begin{thebibliography}{9}
+
+\bibitem{BBMST2022}
+P.~Balister, B.~Bollob\'as, R.~Morris, J.~Sahasrabudhe, and M.~Tiba, \emph{On the Erd\H{o}s covering problem: the density of the uncovered set}, Invent. Math. \textbf{228} (2022), 377--414.
+
+\bibitem{Erdos1950}
+P.~Erd\H{o}s, \emph{On integers of the form $2^k + p$ and some related problems}, Summa Brasil. Math. \textbf{2} (1950), 113--123.
+
+\bibitem{HKLT2026}
+J.~Harrington, J.~Klein, J.~Lowrance, and O.~Trifonov, \emph{Covering systems with $5$-smooth moduli and related density bounds}, preprint, \texttt{arXiv:2605.18644v1} (May~18, 2026), \url{https://arxiv.org/abs/2605.18644}.
+
+\bibitem{Hough2015}
+B.~Hough, \emph{Solution of the minimum modulus problem for covering systems}, Ann. of Math. (2) \textbf{181} (2015), 361--382.
+
+\bibitem{Klein2026}
+J.~Klein, \emph{On the minimum largest modulus of a covering system}, INTEGERS \textbf{26} (2026), \#A38, \url{https://math.colgate.edu/~integers/aa38/aa38.pdf}.
+
+\bibitem{Schroeder2026}
+M.~Schroeder, \emph{Erd\H{o}s Problem 278: Formulas and Complexity of Maximum Covered Density}, Zenodo preprint (September~21, 2026), \texttt{doi:10.5281/zenodo.22874487}.
+
+\bibitem{Shearer1985}
+J.~B. Shearer, \emph{On a problem of Spencer}, Combinatorica \textbf{5} (1985), 241--245.
+
+\bibitem{Zhang2026}
+J.~Zhang, \emph{Minimal least common multiples of covering systems}, preprint, \texttt{arXiv:2611.01282v1} (October~31, 2026), \url{https://arxiv.org/abs/2611.01282}.
+
+\end{thebibliography}
+
+\end{document}
